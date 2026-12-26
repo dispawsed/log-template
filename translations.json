@@ -10,12 +10,12 @@
             "not-recommended": "👎 Not recommended"
         },
         "itemStats": {
-            "added": "",
-            "comment": ""
+            "added": "Added",
+            "comment": "Comment"
         },
-        "newLabel": "",
-        "searchPlaceholder": "...",
-        "noResults": "",
+        "newLabel": "New",
+        "searchPlaceholder": "Placeholder",
+        "noResults": "No results",
         "types": {
             "first-type": {
                 "tooltip": "First type",
@@ -39,12 +39,12 @@
             "not-recommended": "👎 Не рекомендую"
         },
         "itemStats": {
-            "added": "",
-            "comment": ""
+            "added": "Добавлено",
+            "comment": "Комментарий"
         },
-        "newLabel": "",
-        "searchPlaceholder": "...",
-        "noResults": "",
+        "newLabel": "Новое",
+        "searchPlaceholder": "Заглушка",
+        "noResults": "Нет результата",
         "types": {
             "first-type": {
                 "tooltip": "Первый тип",
@@ -55,6 +55,6 @@
                 "icon": "2️⃣"
             }
         },
-        "memoriesType": "Режим воспоминаний"
+        "memoriesType": "Режим впечатлений"
     }
 }
