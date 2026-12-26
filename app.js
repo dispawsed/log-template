@@ -84,21 +84,28 @@ async function initApp() {
         initGallery();
         initControls();
         initSearch();
+        syncFooterHeight();
 
     } catch (err) {
         console.error("Internal server error:", err);
     }
 }
 
+function syncFooterHeight() {
+    const footer = document.querySelector('.footer');
+    const observer = new ResizeObserver(([entry]) => {
+        footer.style.minHeight = `${entry.borderBoxSize[0].blockSize}px`;
+    });
+    observer.observe(document.querySelector('.header'), { box: 'border-box' });
+}
+
 function setTitleAndFooter() {
     const year = new Date().getFullYear();
     const titleText = appsettings.title;
 
-    const mainTitle = document.getElementById('main-title');
     const footer = document.getElementById('footer-copyright');
 
     document.title = titleText;
-    mainTitle.textContent = titleText;
     footer.textContent = `© ${year} ${titleText}`;
 }
 

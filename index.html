@@ -14,28 +14,25 @@
         <link rel="stylesheet" href="style.css">
     </head>
     <body>
-        <div class="controls-wrapper">
-            <button id="lang-toggle" class="control-btn"></button>
-            <button id="theme-toggle" class="control-btn"></button>
-        </div>
-
         <header class="header">
-            <h1 id="main-title"></h1>
-            
             <div class="nav-wrapper">
                 <nav class="nav-links" id="categories-links"></nav>
-                
-                <div class="search-wrapper" id="search-wrapper-container">
-                    <div class="search-container">
-                        <input type="text" id="items-search" placeholder="...">
-                        <button id="clear-search" class="clear-btn">&times;</button>
-                    </div>
+                <div class="search-wrapper" id="search-wrapper-container"></div>
+                <div class="search-container">
+                    <input type="text" id="items-search" placeholder="...">
+                    <button id="clear-search" class="clear-btn">&times;</button>
+                </div>
+                <div class="controls-wrapper">
+                    <button id="lang-toggle" class="control-btn"></button>
+                    <button id="theme-toggle" class="control-btn"></button>
                 </div>
             </div>
         </header>
 
-        <main class="container" id="main-container">
-            <div class="no-results-message" id="no-results-message" style="display: none;"></div>
+        <main>
+            <div class="container" id="main-container">
+                <div class="no-results-message" id="no-results-message" style="display: none;"></div>
+            </div>
         </main>
 
         <footer class="footer">
