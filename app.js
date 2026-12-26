@@ -84,11 +84,31 @@ async function initApp() {
         initGallery();
         initControls();
         initSearch();
+        initBackToTop();
         syncFooterHeight();
 
     } catch (err) {
         console.error("Internal server error:", err);
     }
+}
+
+function initBackToTop() {
+    const catalog = document.querySelector('main');
+    const button = document.getElementById('back-to-top');
+    const updateVisibility = () => {
+        button.hidden = catalog.scrollTop < 150;
+    };
+
+    catalog.addEventListener('scroll', updateVisibility, { passive: true });
+    updateVisibility();
+
+    button.addEventListener('click', () => {
+        catalog.focus({ preventScroll: true });
+        catalog.scrollTo({ top: 0 });
+        if (location.hash.startsWith('#section-')) {
+            history.replaceState(history.state, '', location.pathname + location.search);
+        }
+    });
 }
 
 function syncFooterHeight() {
@@ -278,6 +298,10 @@ function applyTranslations() {
     });
     
     update(['no-results-message'], t.noResults);
+
+    const backToTop = document.getElementById('back-to-top');
+    backToTop.title = t.backToTop;
+    backToTop.setAttribute('aria-label', t.backToTop);
 
     appsettings.links.forEach(link => {
         update([link.id], t.links[link.id]);
