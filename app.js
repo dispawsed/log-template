@@ -28,6 +28,7 @@ const thresholdDate = Date.now() - NEW_THRESHOLD_MS;
 
 const DEFAULT_COMMENT = '—';
 const MEMORY_TYPE = 'memories';
+const SHOW_MEMORIES_UI = false;
 const TYPE_MODS_QUERY_PARAMETER = 'type';
 
 const cardsObserver = new IntersectionObserver((entries) => {
@@ -66,7 +67,7 @@ async function initApp() {
         ]);
 
         appsettings = appsettingsJson;
-        appsettings.types.push(MEMORY_TYPE);
+        if (SHOW_MEMORIES_UI) appsettings.types.push(MEMORY_TYPE);
 
         translations = translationsJson
 
@@ -245,8 +246,6 @@ function fillCardData(cardLink, item) {
         day: 'numeric'
     });
 
-    const userComment = item.comment ? (currentLang === RU_LANGUAGE ? item.comment.ru : item.comment.en) : DEFAULT_COMMENT;
-
     const statsOverlay = document.createElement('div');
     statsOverlay.className = 'item-stats-overlay';
     
@@ -255,11 +254,17 @@ function fillCardData(cardLink, item) {
             <span class="stats-label">${statsText.added}</span>
             <span class="stats-value">${formattedDate}</span>
         </div>
-        <div class="stats-item">
-            <span class="stats-label">${statsText.comment}</span>
-            <span class="stats-value comment-text">«${userComment}»</span>
-        </div>
     `;
+
+    if (SHOW_MEMORIES_UI) {
+        statsOverlay.insertAdjacentHTML('beforeend', `
+            <div class="stats-item">
+                <span class="stats-label">${statsText.comment}</span>
+                <span class="stats-value comment-text"></span>
+            </div>
+        `);
+        statsOverlay.querySelector('.comment-text').textContent = `«${item.comment?.[currentLang] || DEFAULT_COMMENT}»`;
+    }
     
     coverWrap.appendChild(statsOverlay);
 
@@ -491,10 +496,11 @@ function initSearch() {
 
     const urlParams = new URLSearchParams(window.location.search);
     const initialTerm = urlParams.get('search');
-    const memoriesType = urlParams.get(MEMORY_TYPE) === 'true';
+    // Keep shared links with ?memories=true working while the control is hidden.
+    typeMods[MEMORY_TYPE] = urlParams.get(MEMORY_TYPE) === 'true';
     const selectedTypes = urlParams.getAll(TYPE_MODS_QUERY_PARAMETER);
     appsettings.types.forEach(type => {
-        setTypeActive(type, type === MEMORY_TYPE ? memoriesType : selectedTypes.includes(type));
+        setTypeActive(type, type === MEMORY_TYPE ? typeMods[MEMORY_TYPE] : selectedTypes.includes(type));
     });
     
     const toggleClearButton = (term) => {
