@@ -143,13 +143,14 @@ function addCategorySection(container, category) {
 function initSearchTypes() {
     const searchWrapperContainer = document.getElementById('search-wrapper-container');
 
-    appsettings.types.reverse().forEach(type => {
+    [...appsettings.types].reverse().forEach(type => {
         typeMods[type] = false;
 
         const button = document.createElement('button');
 
         button.classList.add("type-btn", "custom-tooltip");
         button.id = `${type}-toggle`;
+        button.setAttribute('aria-pressed', 'false');
 
         searchWrapperContainer.prepend(button);
     });
@@ -279,6 +280,7 @@ function applyTranslations() {
         const typeBtn = document.getElementById(`${type}-toggle`);
 
         typeBtn.dataset.tooltip = type === MEMORY_TYPE ? t.memoriesType : t.types[type].tooltip;
+        typeBtn.setAttribute('aria-label', typeBtn.dataset.tooltip);
         typeBtn.textContent = type === MEMORY_TYPE ? MEMORY_ICON : t.types[type].icon;
     });
 
@@ -391,32 +393,19 @@ function initControls() {
         const typeBtn = document.getElementById(`${type}-toggle`);
 
         typeBtn.addEventListener('click', () => {
-            const isActive = !typeMods[type];
-
-            if (isActive && type !== MEMORY_TYPE) {
-                appsettings.types.forEach(innerType => {
-                    if (innerType !== MEMORY_TYPE && innerType !== type)
-                    {
-                        const innerTypeBtn = document.getElementById(`${innerType}-toggle`);
-
-                        const innerIsActive = false;
-
-                        typeMods[innerType] = innerIsActive;
-                        innerTypeBtn.classList.toggle('active', innerIsActive);
-
-                        updateTypeModsQueryParam(innerType);
-                    }
-                });
-            }
-
-            typeMods[type] = isActive;
-            typeBtn.classList.toggle('active', isActive);
-
-            updateTypeModsQueryParam(type);
+            setTypeActive(type, !typeMods[type]);
+            updateTypeModsQueryParam();
 
             performSearch(searchInput ? searchInput.value.toLowerCase() : '');
         });
     });
+}
+
+function setTypeActive(type, active) {
+    typeMods[type] = active;
+    const button = document.getElementById(`${type}-toggle`);
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-pressed', String(active));
 }
 
 function initNavCache() {
@@ -444,7 +433,6 @@ function refreshSearchCache() {
         
         let searchString = '';
         let hasMemory = false;
-        let type = '';
 
         if (item) {
             if (item.name) searchString += item.name.toLowerCase() + ' ';
@@ -455,14 +443,13 @@ function refreshSearchCache() {
 
             const userComment = item.comment ? (currentLang === RU_LANGUAGE ? item.comment.ru : item.comment.en) : '';
             hasMemory = userComment && userComment !== DEFAULT_COMMENT && userComment.trim() !== '';
-            type = item.type;
         }
 
         return {
             element: card,
             searchNames: searchString.trim(),
             hasMemory: hasMemory,
-            type: type
+            types: item?.types ?? []
         };
     });
 }
@@ -474,21 +461,10 @@ function initSearch() {
     const urlParams = new URLSearchParams(window.location.search);
     const initialTerm = urlParams.get('search');
     const memoriesType = urlParams.get(MEMORY_TYPE) === 'true';
-    const type = urlParams.get(TYPE_MODS_QUERY_PARAMETER);
-
-    if (memoriesType) {
-        typeMods[MEMORY_TYPE] = true;
-
-        const typeBtn = document.getElementById(`${MEMORY_TYPE}-toggle`);
-        typeBtn.classList.add('active');
-    }
-
-    if (type) {
-        typeMods[type] = true;
-
-        const typeBtn = document.getElementById(`${type}-toggle`);
-        typeBtn.classList.add('active');
-    }
+    const selectedTypes = urlParams.getAll(TYPE_MODS_QUERY_PARAMETER);
+    appsettings.types.forEach(type => {
+        setTypeActive(type, type === MEMORY_TYPE ? memoriesType : selectedTypes.includes(type));
+    });
     
     const toggleClearButton = (term) => {
         clearBtn.style.display = term ? 'flex' : 'none';
@@ -499,9 +475,7 @@ function initSearch() {
         toggleClearButton(initialTerm);
     }
 
-    if (initialTerm || memoriesType || type) {
-        setTimeout(() => performSearch(initialTerm || ''), 100); 
-    }
+    performSearch((initialTerm || '').toLowerCase());
 
     let debounceTimer;
     searchInput.addEventListener('input', (e) => {
@@ -516,6 +490,7 @@ function initSearch() {
     });
 
     clearBtn.addEventListener('click', () => {
+        clearTimeout(debounceTimer);
         searchInput.value = '';
         toggleClearButton('');
         performSearch('');
@@ -526,22 +501,14 @@ function initSearch() {
 
 function performSearch(term) {
     let hasAnyVisible = false;
+    const selectedTypes = appsettings.types.filter(type => type !== MEMORY_TYPE && typeMods[type]);
 
     searchData.forEach(data => {
         const isMatch = data.searchNames.includes(term);
         const matchesMemories = !typeMods[MEMORY_TYPE] || data.hasMemory;
 
-        let matchesTypes = true;
-        appsettings.types.forEach(type => {
-            if (type === MEMORY_TYPE) {
-                matchesTypes = matchesTypes && (!typeMods[type] || data.hasMemory);
-            }
-            else {
-                matchesTypes = matchesTypes && (!typeMods[type] || data.type === type);
-            }
-        });
-
-        const shouldShow = isMatch && matchesTypes;
+        const matchesTypes = selectedTypes.every(type => data.types.includes(type));
+        const shouldShow = isMatch && matchesMemories && matchesTypes;
         data.element.style.display = shouldShow ? 'flex' : 'none';
 
         if (shouldShow) hasAnyVisible = true;
@@ -577,23 +544,18 @@ function updateSearchQueryParam(term) {
     window.history.replaceState(null, '', url);
 }
 
-function updateTypeModsQueryParam(type) {
+function updateTypeModsQueryParam() {
     const url = new URL(window.location);
 
-    if (type === MEMORY_TYPE) {
-        if (typeMods[type]) {
-            url.searchParams.set(type, 'true');
-        } else {
-            url.searchParams.delete(type);
+    url.searchParams.delete(TYPE_MODS_QUERY_PARAMETER);
+    appsettings.types.forEach(type => {
+        if (type !== MEMORY_TYPE && typeMods[type]) {
+            url.searchParams.append(TYPE_MODS_QUERY_PARAMETER, type);
         }
-    }
-    else {
-        if (typeMods[type]) {
-            url.searchParams.set(TYPE_MODS_QUERY_PARAMETER, type);
-        } else {
-            url.searchParams.delete(TYPE_MODS_QUERY_PARAMETER);
-        }
-    }
+    });
+
+    if (typeMods[MEMORY_TYPE]) url.searchParams.set(MEMORY_TYPE, 'true');
+    else url.searchParams.delete(MEMORY_TYPE);
 
     window.history.replaceState(null, '', url);
 }
