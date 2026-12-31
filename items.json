@@ -13,7 +13,7 @@
             "en": "Item en comment",
             "ru": "Item ru comment"
         },
-        "type": "first-type"
+        "types": ["first-type"]
     },
     {
         "name": "Item name",
@@ -29,7 +29,7 @@
             "en": "Item en comment",
             "ru": "Item ru comment"
         },
-        "type": "second-type"
+        "types": ["second-type"]
     },
     {
         "name": "Item name",
@@ -45,7 +45,7 @@
             "en": "Item en comment",
             "ru": "Item ru comment"
         },
-        "type": "first-type"
+        "types": ["first-type"]
     },
     {
         "name": "Item name",
@@ -61,6 +61,6 @@
             "en": "Item en comment",
             "ru": "Item ru comment"
         },
-        "type": "second-type"
+        "types": ["second-type"]
     }
 ]

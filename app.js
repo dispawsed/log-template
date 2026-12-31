@@ -544,7 +544,7 @@ function performSearch(term) {
         const isMatch = data.searchNames.includes(term);
         const matchesMemories = !typeMods[MEMORY_TYPE] || data.hasMemory;
 
-        const matchesTypes = selectedTypes.every(type => data.types.includes(type));
+        const matchesTypes = selectedTypes.length === 0 || selectedTypes.some(type => data.types.includes(type));
         const shouldShow = isMatch && matchesMemories && matchesTypes;
         data.element.style.display = shouldShow ? 'flex' : 'none';
 
